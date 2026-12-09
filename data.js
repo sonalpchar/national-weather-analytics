@@ -184,29 +184,117 @@ const REGIONAL_DEPARTURES = [
   { zone: "South", departure: +12 }
 ];
 
-const ACTOR_PROFILES = {
-  meteorologist: {
-    pill: "ROLE: METEOROLOGIST (IMD)",
-    desc: "Full access to Doppler radar overlays, NWP/ML forecast validation, and CAP alert issuance.",
+const ROLE_CONFIG = {
+  "System Administrator": {
+    pill: "ROLE: SYSTEM ADMINISTRATOR",
+    desc: "Full administrative access across telemetry, ingestion, forecasting, reports, and user management.",
+    views: ["dashboard", "analytics", "forecast", "sensors", "ingest", "reports", "users"],
+    defaultView: "dashboard",
     canDispatch: true,
     canControlSensors: true
   },
-  ndma: {
-    pill: "ROLE: DISASTER AUTHORITY (NDMA / SDMA)",
-    desc: "Focused on severe warning triage, alert acknowledgement, and regional evacuation readiness.",
+  "Meteorologist": {
+    pill: "ROLE: METEOROLOGIST (IMD)",
+    desc: "Access to national command overview, forecast validation, CAP alert dispatch, analytics, and reports.",
+    views: ["dashboard", "forecast", "analytics", "reports"],
+    defaultView: "dashboard",
     canDispatch: true,
     canControlSensors: false
   },
-  engineer: {
-    pill: "ROLE: BIG DATA ENGINEER",
-    desc: "Monitors Kafka ingestion lag, Spark streaming health, sensor calibration, and Parquet data lake.",
+  "Researcher": {
+    pill: "ROLE: CLIMATE RESEARCHER",
+    desc: "Access to Big Data Analytics time-series explorer, CSV warehouse export, and analytical reports.",
+    views: ["analytics", "reports"],
+    defaultView: "analytics",
+    canDispatch: false,
+    canControlSensors: false
+  },
+  "Weather Data Source": {
+    pill: "ROLE: WEATHER DATA SOURCE",
+    desc: "Ingests raw meteorological packets, runs validation/cleaning ETL, and monitors sensor network health.",
+    views: ["ingest", "sensors"],
+    defaultView: "ingest",
     canDispatch: false,
     canControlSensors: true
   },
-  citizen: {
-    pill: "ROLE: PUBLIC / CITIZEN PORTAL",
-    desc: "Read-only public view of city weather telemetry, 7-day forecasts, and active regional advisories.",
+  "General Public": {
+    pill: "ROLE: GENERAL PUBLIC",
+    desc: "Read-only citizen portal for current city weather, 7-day forecast, and active weather warnings.",
+    views: ["public"],
+    defaultView: "public",
     canDispatch: false,
     canControlSensors: false
   }
 };
+
+const INITIAL_USERS = [
+  {
+    id: "USR-001",
+    name: "Dr. Arvind Kulkarni",
+    username: "admin",
+    password: "admin123",
+    role: "System Administrator",
+    status: "Active",
+    lastLogin: "2026-12-10 00:15 IST"
+  },
+  {
+    id: "USR-002",
+    name: "Ananya Deshmukh",
+    username: "meteo",
+    password: "meteo123",
+    role: "Meteorologist",
+    status: "Active",
+    lastLogin: "2026-12-09 22:40 IST"
+  },
+  {
+    id: "USR-003",
+    name: "Dr. Karthik Nair",
+    username: "research",
+    password: "research123",
+    role: "Researcher",
+    status: "Active",
+    lastLogin: "2026-12-09 19:12 IST"
+  },
+  {
+    id: "USR-004",
+    name: "IMD Telemetry Gateway",
+    username: "source",
+    password: "source123",
+    role: "Weather Data Source",
+    status: "Active",
+    lastLogin: "2026-12-10 00:05 IST"
+  }
+];
+
+const INITIAL_INGESTION_JOBS = [
+  {
+    id: "JOB-9042",
+    source: "AWS stations",
+    format: "JSON",
+    received: 48200,
+    cleaned: 46950,
+    partitions: 16,
+    status: "Completed",
+    timestamp: "00:05 IST"
+  },
+  {
+    id: "JOB-9041",
+    source: "INSAT satellite",
+    format: "NetCDF",
+    received: 124600,
+    cleaned: 123180,
+    partitions: 32,
+    status: "Completed",
+    timestamp: "23:45 IST"
+  },
+  {
+    id: "JOB-9040",
+    source: "Doppler radar",
+    format: "CSV",
+    received: 31800,
+    cleaned: 31120,
+    partitions: 12,
+    status: "Completed",
+    timestamp: "23:10 IST"
+  }
+];

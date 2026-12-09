@@ -207,9 +207,12 @@ function renderIndiaMap(svgEl, legendEl, stations, layer, selectedId, onSelect) 
     g.appendChild(dot);
 
     const shortName = st.city.split(" (")[0];
+    const leftSideIds = new Set(["IMD-AHM-005", "IMD-BLR-007", "IMD-JAI-012"]);
+    const isLeft = leftSideIds.has(st.id);
     const lbl = document.createElementNS(ns, "text");
-    lbl.setAttribute("x", pos.x + 10);
-    lbl.setAttribute("y", pos.y + 3);
+    lbl.setAttribute("x", isLeft ? pos.x - 10 : pos.x + 10);
+    lbl.setAttribute("y", pos.y + (st.id === "IMD-BLR-007" ? 4 : st.id === "IMD-CHE-009" ? 3 : 3));
+    if (isLeft) lbl.setAttribute("text-anchor", "end");
     lbl.setAttribute("fill", isSelected ? theme.text : theme.muted);
     lbl.setAttribute("font-size", isSelected ? "11.5" : "10");
     lbl.setAttribute("font-weight", isSelected ? "700" : "600");
