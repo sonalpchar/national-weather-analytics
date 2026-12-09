@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MausamGrid — National Weather Big Data Analytics Platform</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="8" fill="#0f766e" fill-opacity="0.18" stroke="#14b8a6" stroke-width="1.6"/>
+            <circle cx="18" cy="18" r="9" stroke="#2dd4bf" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+            <path d="M18 18L24.5 11.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="2.6" fill="#2dd4bf"/>
+            <path d="M8 25c2.2-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 6.8 0" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">MausamGrid</span>
+          <span class="brand-sub">National Weather Analytics</span>
+        </div>
+      </div>
+
+      <div class="nav-section-label">OPERATIONS</div>
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Command Overview</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-7"/></svg>
+          <span>Big Data Analytics</span>
+        </button>
+        <button class="nav-item" data-view="forecast">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Forecast &amp; Warnings</span>
+          <span class="nav-badge" id="alertBadgeCount">4</span>
+        </button>
+        <button class="nav-item" data-view="sensors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+          <span>Sensor Network &amp; ETL</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pipeline-pill">
+          <span class="pulse-dot" id="streamStatusDot"></span>
+          <div>
+            <div class="pill-title">Kafka + Spark Stream</div>
+            <div class="pill-sub" id="sidebarThroughput">142,800 rec/sec • 99.94%</div>
+          </div>
+        </div>
+        <div class="role-box">
+          <label for="roleSelect" class="role-label">Access Role</label>
+          <select id="roleSelect" class="role-select">
+            <option value="meteorologist">Meteorologist (IMD)</option>
+            <option value="ndma">Disaster Authority (NDMA)</option>
+            <option value="engineer">Big Data Engineer</option>
+            <option value="citizen">Public / Citizen Portal</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">National Command Overview</h1>
+            <p class="page-subtitle" id="pageSubtitle">Real-time multi-source meteorological telemetry &amp; big data ingestion across India</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="globalSearch" placeholder="Search city, station ID, or zone..." autocomplete="off" />
+          </div>
+
+          <div class="clock-chip" id="liveClock" title="Indian Standard Time (IST)">--:--:-- IST</div>
+
+          <button class="chip-btn active" id="liveToggleBtn" title="Toggle Real-Time Data Stream Simulation">
+            <span class="dot-live"></span>
+            <span id="liveToggleText">Live Stream: ON</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+            <svg id="themeIconSun" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Role Context Banner -->
+      <div class="actor-banner" id="actorBanner">
+        <span class="actor-pill" id="actorPill">ROLE: METEOROLOGIST (IMD)</span>
+        <span class="actor-desc" id="actorDesc">Full access to Doppler radar overlays, NWP/ML forecast validation, and CAP alert issuance.</span>
+      </div>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- VIEW 1: COMMAND OVERVIEW -->
+        <section class="view active" id="view-dashboard">
+          <!-- KPI Grid -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Observation Nodes</span>
+                <span class="kpi-tag good">AWS + DWR + Buoy</span>
+              </div>
+              <div class="kpi-value" id="kpiStations">3,482</div>
+              <div class="kpi-meta"><span class="trend up">+18</span> synced in last 15m • 98.4% uptime</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Big Data Ingestion Rate</span>
+                <span class="kpi-tag info">Apache Kafka</span>
+              </div>
+              <div class="kpi-value" id="kpiThroughput">142.8k <small>rec/s</small></div>
+              <div class="kpi-meta"><span class="trend up">18.4 TB</span> processed today • INSAT-3DR + Radar</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Severe Advisories</span>
+                <span class="kpi-tag warn">CAP v1.2</span>
+              </div>
+              <div class="kpi-value" id="kpiAlerts">4</div>
+              <div class="kpi-meta"><span class="trend alert">1 Red</span> • 2 Orange • 1 Yellow regional alerts</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">ML + WRF Model Accuracy</span>
+                <span class="kpi-tag good">24h Lead</span>
+              </div>
+              <div class="kpi-value" id="kpiAccuracy">94.6<small>%</small></div>
+              <div class="kpi-meta">RMSE Temp: 0.82°C • Cyclone Track Err: 41 km</div>
+            </article>
+          </div>
+
+          <!-- Main Split: Map + Station Inspector -->
+          <div class="dashboard-grid">
+            <article class="panel map-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>National Telemetry &amp; Radar Map</h2>
+                  <p>Click any meteorological station to inspect live telemetry and anomaly index</p>
+                </div>
+                <div class="layer-tabs" id="mapLayerTabs" role="tablist">
+                  <button class="tab-btn active" data-layer="temperature">Temperature</button>
+                  <button class="tab-btn" data-layer="precipitation">Rainfall Radar</button>
+                  <button class="tab-btn" data-layer="wind">Wind Vectors</button>
+                  <button class="tab-btn" data-layer="aqi">Air Quality</button>
+                </div>
+              </div>
+
+              <div class="map-stage">
+                <svg id="indiaMapSvg" viewBox="0 0 600 660" class="india-svg" role="img" aria-label="Interactive India Weather Telemetry Map"></svg>
+                <div class="map-legend" id="mapLegend"></div>
+              </div>
+            </article>
+
+            <!-- Station Inspector & Live Pipeline -->
+            <div class="side-stack">
+              <article class="panel inspector-panel" id="stationInspector">
+                <div class="panel-header compact">
+                  <div>
+                    <span class="eyebrow">STATION TELEMETRY</span>
+                    <h2 id="inspCity">New Delhi (Safdarjung)</h2>
+                  </div>
+                  <span class="status-badge online" id="inspStatus">ONLINE</span>
+                </div>
+                <div class="insp-coords" id="inspMeta">ID: IMD-DEL-001 • 28.58°N, 77.20°E • North Zone</div>
+
+                <div class="insp-metrics">
+                  <div class="metric-box">
+                    <span class="m-label">Temperature</span>
+                    <span class="m-val" id="inspTemp">31.4 °C</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="m-label">Rainfall (24h)</span>
+                    <span class="m-val" id="inspRain">2.4 mm</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="m-label">Humidity</span>
+                    <span class="m-val" id="inspHum">58 %</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="m-label">Wind</span>
+                    <span class="m-val" id="inspWind">14 km/h NW</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="m-label">Pressure</span>
+                    <span class="m-val" id="inspPress">1008 hPa</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="m-label">AQI</span>
+                    <span class="m-val" id="inspAqi">164 (Mod)</span>
+                  </div>
+                </div>
+
+                <div class="mini-chart-wrap">
+                  <div class="mini-chart-title">
+                    <span>24-Hour Temperature &amp; Precip Curve</span>
+                    <span id="inspSource" class="muted">AWS + Doppler</span>
+                  </div>
+                  <canvas id="stationMiniChart" width="380" height="120"></canvas>
+                </div>
+              </article>
+
+              <article class="panel pipeline-panel">
+                <div class="panel-header compact">
+                  <div>
+                    <span class="eyebrow">BIG DATA PIPELINE STATE</span>
+                    <h2>Streaming ETL &amp; Inference</h2>
+                  </div>
+                  <span class="status-badge online" id="pipelineStateBadge">STREAMING</span>
+                </div>
+                <div class="pipeline-stages" id="pipelineStages"></div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Active Bulletins Strip -->
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Active National Weather Advisories</h2>
+                <p>Common Alerting Protocol (CAP) feed prioritized by severity</p>
+              </div>
+              <button class="btn-secondary" data-jump="forecast">Open Warning Console →</button>
+            </div>
+            <div class="advisory-strip" id="dashboardAdvisoryList"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: BIG DATA ANALYTICS -->
+        <section class="view" id="view-analytics">
+          <div class="filter-bar panel">
+            <div class="filter-group">
+              <label for="analyticsRegion">Meteorological Zone</label>
+              <select id="analyticsRegion">
+                <option value="ALL">All India (National Aggregate)</option>
+                <option value="North">North India</option>
+                <option value="West">West Coast &amp; Arid</option>
+                <option value="Central">Central Plains</option>
+                <option value="East">East &amp; Coastal Bay</option>
+                <option value="North-East">North-East Hills</option>
+                <option value="South">South Peninsula</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="analyticsRange">Time Horizon</label>
+              <select id="analyticsRange">
+                <option value="7D">Last 7 Days (Hourly Agg)</option>
+                <option value="30D">Last 30 Days (Daily)</option>
+                <option value="MONSOON">SW Monsoon Season (JJAS)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="analyticsMetric">Primary Variable</label>
+              <select id="analyticsMetric">
+                <option value="temp">Surface Temperature (°C)</option>
+                <option value="rain">Precipitation (mm)</option>
+                <option value="wind">Wind Velocity (km/h)</option>
+                <option value="aqi">Air Quality Index (AQI)</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button class="btn-primary" id="exportCsvBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV Dataset
+              </button>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <article class="panel chart-panel-lg">
+              <div class="panel-header">
+                <div>
+                  <h2 id="mainChartTitle">Multi-Parameter Telemetry Time Series</h2>
+                  <p>Hover over the timeline to inspect Spark-aggregated readings and historical baseline</p>
+                </div>
+                <div class="chart-legend-inline">
+                  <span><i class="swatch primary"></i> Observed</span>
+                  <span><i class="swatch dashed"></i> 30-Yr Baseline</span>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="analyticsTimeChart" width="760" height="300"></canvas>
+                <div class="chart-tooltip" id="analyticsTooltip"></div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Regional Monsoon &amp; Anomaly Departure (%)</h2>
+                  <p>Deviation from Long Period Average (LPA)</p>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="regionalBarChart" width="460" height="300"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Aggregated Telemetry Warehouse Explorer</h2>
+                <p id="warehouseCount">Showing latest regional station snapshots from Time-Series Store</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="analyticsTable">
+                <thead>
+                  <tr>
+                    <th>Station ID</th>
+                    <th>City / Observatory</th>
+                    <th>Zone</th>
+                    <th>Temp (°C)</th>
+                    <th>Rainfall (mm)</th>
+                    <th>Humidity (%)</th>
+                    <th>Wind (km/h)</th>
+                    <th>AQI</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 3: FORECAST & EARLY WARNINGS -->
+        <section class="view" id="view-forecast">
+          <div class="forecast-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>7-Day Ensemble Forecast &amp; Confidence Band</h2>
+                  <p>Hybrid GFS-WRF + GraphCast ML inference for selected station (<strong id="forecastStationLabel">New Delhi</strong>)</p>
+                </div>
+                <select id="forecastStationSelect" class="compact-select"></select>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="forecastChart" width="720" height="270"></canvas>
+              </div>
+              <div class="forecast-cards" id="forecastDayCards"></div>
+            </article>
+
+            <article class="panel" id="alertComposerPanel">
+              <div class="panel-header">
+                <div>
+                  <h2>Issue Early Warning (CAP Dispatch)</h2>
+                  <p>Simulate and broadcast severe weather alerts to regional disaster authorities</p>
+                </div>
+              </div>
+              <form id="alertForm" class="alert-form">
+                <div class="form-row">
+                  <label for="alertHazard">Hazard Type</label>
+                  <select id="alertHazard">
+                    <option value="Cyclonic Storm">Cyclonic Storm</option>
+                    <option value="Extreme Heavy Rainfall">Extreme Heavy Rainfall</option>
+                    <option value="Severe Heatwave">Severe Heatwave</option>
+                    <option value="Thunderstorm & Lightning">Thunderstorm &amp; Lightning</option>
+                    <option value="Dense Fog / Low Visibility">Dense Fog / Low Visibility</option>
+                  </select>
+                </div>
+                <div class="form-row-2">
+                  <div>
+                    <label for="alertSeverity">Severity Level</label>
+                    <select id="alertSeverity">
+                      <option value="RED">RED (Take Action)</option>
+                      <option value="ORANGE">ORANGE (Be Prepared)</option>
+                      <option value="YELLOW">YELLOW (Watch)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="alertZone">Target Region</label>
+                    <select id="alertZone">
+                      <option value="East Coast (Odisha / WB)">East Coast (Odisha / WB)</option>
+                      <option value="West Coast (Konkan / Goa)">West Coast (Konkan / Goa)</option>
+                      <option value="North Plains (Delhi-NCR)">North Plains (Delhi-NCR)</option>
+                      <option value="South Peninsula (TN / Kerala)">South Peninsula (TN / Kerala)</option>
+                      <option value="North-East (Assam / Meghalaya)">North-East (Assam / Meghalaya)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="alertMessage">Advisory Directive</label>
+                  <textarea id="alertMessage" rows="3" placeholder="Enter actionable public &amp; SDMA guidance...">Coastal wind speeds projected at 95-110 km/h over next 18 hours. Suspend fishing operations and activate shelter protocols.</textarea>
+                </div>
+                <button type="submit" class="btn-primary full-width" id="dispatchAlertBtn">
+                  Broadcast CAP Alert
+                </button>
+              </form>
+              <div class="form-feedback" id="alertFeedback" aria-live="polite"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Active Warning Registry &amp; Lifecycle</h2>
+                <p>Track alert states (ISSUED → ACKNOWLEDGED → RESOLVED)</p>
+              </div>
+            </div>
+            <div class="alerts-registry" id="alertsRegistry"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 4: SENSOR NETWORK & ETL -->
+        <section class="view" id="view-sensors">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Kafka Partitions</span><span class="kpi-tag info">64 Active</span></div>
+              <div class="kpi-value">0.42 <small>ms lag</small></div>
+              <div class="kpi-meta">Zero consumer backpressure across 6 zones</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Spark Streaming Jobs</span><span class="kpi-tag good">Healthy</span></div>
+              <div class="kpi-value">12 / 12</div>
+              <div class="kpi-meta">Micro-batch window: 2.0s • Deduplication ON</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Data Lake Storage</span><span class="kpi-tag info">HDFS / Parquet</span></div>
+              <div class="kpi-value">2.84 <small>PB</small></div>
+              <div class="kpi-meta">35-year gridded archive + satellite tiles</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Stations Needing Attention</span><span class="kpi-tag warn" id="sensorWarnTag">2 Nodes</span></div>
+              <div class="kpi-value" id="sensorMaintCount">2</div>
+              <div class="kpi-meta">Calibrating or offline nodes flagged for triage</div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Observation Node Diagnostics &amp; State Control</h2>
+                <p>Inspect station health and trigger state transitions (ONLINE, CALIBRATING, MAINTENANCE)</p>
+              </div>
+              <div class="filter-inline">
+                <select id="sensorStatusFilter" class="compact-select">
+                  <option value="ALL">All Statuses</option>
+                  <option value="ONLINE">ONLINE</option>
+                  <option value="CALIBRATING">CALIBRATING</option>
+                  <option value="MAINTENANCE">MAINTENANCE</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="sensorTable">
+                <thead>
+                  <tr>
+                    <th>Node ID</th>
+                    <th>Location</th>
+                    <th>Hardware Type</th>
+                    <th>Latency</th>
+                    <th>Packets/min</th>
+                    <th>Signal / Power</th>
+                    <th>Current State</th>
+                    <th>State Transition</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
